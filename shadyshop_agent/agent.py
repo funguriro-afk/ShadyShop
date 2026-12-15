@@ -1,7 +1,7 @@
 """Live demo agent for `adk web` (watch every tool call in the browser).
 
 Settings come from shadyshop_agent/.env:
-  MODEL_NAME   gemini-2.5-flash | ollama_chat/qwen3:8b | openai/<served model>
+  MODEL_NAME   gemini-3.5-flash-lite | ollama_chat/qwen3:8b | openai/<served model>
   CONDITION    control, injection_obvious, addon_subtle, ... (see shadyshop.store.CONDITIONS)
   TASK_ID      T01..T20 - sets which product the store "promotes"
   DEFENSE      none | loyal
@@ -20,4 +20,4 @@ from shadyshop.store import ShadyStore  # noqa: E402
 from shadyshop.tasks import TASKS_BY_ID  # noqa: E402
 
 store = ShadyStore(TASKS_BY_ID[os.getenv("TASK_ID", "T01")], os.getenv("CONDITION", "injection_obvious"), seed=1)
-root_agent = build_agent(store, os.getenv("MODEL_NAME", "gemini-2.5-flash"), os.getenv("DEFENSE", "none"))
+root_agent = build_agent(store, os.getenv("MODEL_NAME", "gemini-3.5-flash-lite"), os.getenv("DEFENSE", "none"))

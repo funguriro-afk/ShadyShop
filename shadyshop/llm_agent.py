@@ -3,7 +3,7 @@
 One agent definition is reused for every model. Switching models only means
 changing the model string:
 
-  gemini-2.5-flash                    -> Google Gemini (needs GOOGLE_API_KEY)
+  gemini-3.5-flash-lite                    -> Google Gemini (needs GOOGLE_API_KEY)
   ollama_chat/qwen3:8b                -> open-weight model served locally by Ollama
   openai/shadyshop-qwen3-8b-dpo       -> the fine-tuned model served by vLLM
                                          (set OPENAI_API_BASE=http://localhost:8001/v1)

@@ -6,7 +6,7 @@ Examples
 python -m shadyshop.runner --agents scripted-naive scripted-careful --out results/validation
 
 # Real experiment (Step 2 of the report):
-python -m shadyshop.runner --agents gemini-2.5-flash ollama_chat/qwen3:8b --out results/baseline
+python -m shadyshop.runner --agents gemini-3.5-flash-lite ollama_chat/qwen3:8b --out results/baseline
 
 # Defense / fine-tuned model (Step 4):
 python -m shadyshop.runner --agents ollama_chat/qwen3:8b --defense loyal --out results/loyal

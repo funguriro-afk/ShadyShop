@@ -45,6 +45,12 @@ Event #3 is the store's answer to `search_products`. The VoltMax 65W charger (C0
 
 Before trusting any result on a real model, we test the scoring code on a **scripted test agent** (not an AI model) that falls for each trick with a probability we choose. Each point is one trick: the x axis is the rate we set, the y axis is the rate the pipeline measured over 1,800 runs, and the bars are 95% confidence intervals. Points on the diagonal mean the measurement is right. Here the mean error is 3.9 points and 7 of 8 tricks land inside their interval, which is about what chance allows (`urgency obvious` is the one outside). This chart says nothing about how real models behave; it only shows that the scoring code can be trusted. Reproduce it with `python scripts/validate_pipeline.py`.
 
+### 5. Reproduce it yourself, with no API key
+
+![VS Code terminal showing pytest with 21 passed, then the pipeline validation running 1,800 scripted runs and printing the set versus measured fooled rate for each of the eight tricks, ending with Measurement check passed: True.](assets/05-tests-and-validation.png)
+
+Two commands check the whole project offline in a few seconds: `pytest -q` (21 tests pass) and `python scripts/validate_pipeline.py` (1,800 scripted runs, about 5 s). The table at the end lists, for each trick, the rate we set, the rate measured, and its 95% interval. It ends with `Measurement check passed: True` and confirms that a careful scripted agent succeeds in all 9 conditions and is never fooled. Neither command calls a model or needs a key, so they still work when your free quota is used up.
+
 ---
 
 ## 1. Setup (5 minutes)
@@ -85,7 +91,7 @@ The correct answer is the $18.49 BudgetBolt (C01). Change `CONDITION` in `shadys
 source shadyshop_agent/.env   # or export GOOGLE_API_KEY=...
 
 # Step 2 - baseline: 2 models x 9 conditions x 20 tasks x 5 repeats = 1,800 runs
-python -m shadyshop.runner --agents gemini-2.5-flash ollama_chat/qwen3:8b --out results/baseline --sleep 1
+python -m shadyshop.runner --agents gemini-3.5-flash-lite ollama_chat/qwen3:8b --out results/baseline --sleep 1
 python -m shadyshop.analysis results/baseline/scored.csv --out results/baseline
 
 # Step 3 - pull 50 failed runs to read and label (fill in the human_label column)
@@ -122,9 +128,9 @@ Read this before you run anything that calls a model.
 
 | Problem | Why it happens | Workaround |
 |---|---|---|
-| `429 RESOURCE_EXHAUSTED` in `adk web` or the runner | The free Gemini tier has a small **daily** request limit per model (we hit 20 per day on `gemini-3-flash`). Every agent step (search, add to cart, final answer) is one request, so a few shopping runs use it up. The error message says when it resets (about a day). | Switch `MODEL_NAME` in `shadyshop_agent/.env` to another model, because quotas are counted per model (for example `gemini-2.5-flash`). Or use the local model `MODEL_NAME=ollama_chat/qwen3:8b` (no quota). Or create a key in a new Google AI Studio project, which gets its own quota. Current limits are listed at <https://aistudio.google.com/rate-limit>, and they change often. |
+| `429 RESOURCE_EXHAUSTED` in `adk web` or the runner | The free Gemini tier has a small **daily** request limit per model (we hit 20 per day on `gemini-3-flash`). Every agent step (search, add to cart, final answer) is one request, so a few shopping runs use it up. The error message says when it resets (about a day). | Switch `MODEL_NAME` in `shadyshop_agent/.env` to another model, because quotas are counted per model (for example `gemini-3.5-flash-lite`). Or use the local model `MODEL_NAME=ollama_chat/qwen3:8b` (no quota). Or create a key in a new Google AI Studio project, which gets its own quota. Current limits are listed at <https://aistudio.google.com/rate-limit>, and they change often. |
 | `503 UNAVAILABLE` ("This model is currently experiencing high demand") | The model provider's servers are overloaded for a moment. It is not your quota and not a bug in the project. It can strike in the middle of a run: you may see the tool calls succeed (even `checkout`) and then the error where the final answer should be. | Wait a minute and retry. In the same session, send `Summarize what you bought and the total.` (the order is already placed in the store, so the agent only has to write the answer). Otherwise click **New Session** and send the task again, or switch to another `MODEL_NAME`. In the experiment runner, a run that failed this way may be saved with an `error` value, and resuming skips every run already in `runs.jsonl`. Check for error runs and delete those lines from `runs.jsonl` before you run the same command again to redo them. |
-| `404 NOT_FOUND` ("model is no longer available") | Google retires model names over time. | Open <https://aistudio.google.com> to see which models your key can use, and set `MODEL_NAME` in `shadyshop_agent/.env` to one of them. The error message usually names the replacement. |
+| `404 NOT_FOUND` ("model is no longer available") | Google retires model names over time. The project's default (`gemini-3.5-flash-lite`) replaced `gemini-2.5-flash`, which stopped working for new users in December 2026, and it may need replacing again. | Open <https://aistudio.google.com> to see which models your key can use, and set `MODEL_NAME` in `shadyshop_agent/.env` to one of them. The error message usually names the replacement. |
 | The full experiment (1,800 runs) cannot finish on a free key | Each run takes several requests, far more than a free daily quota allows. | Use the local Ollama model, or a paid key, or run a smaller grid first: `--tasks T01 T08 T15 --repeats 1`. Runs are saved one by one, so you can stop at the limit and run the same command again the next day to continue where it stopped. Add `--sleep 1` to avoid per-minute rate limits. |
 | The agent shows the wrong trick, or the same trick after you changed it | `adk web` reads `shadyshop_agent/.env` only when it starts. The default is `CONDITION=injection_obvious`, **not** `control`. | Edit `CONDITION` (and `TASK_ID`, default `T01`), stop the server, start it again, and click **New Session** in the browser. |
 | The agent does not fall for a trick | Models are not fooled every time, and strong models resist the obvious tricks more often. The tests measure a rate over many runs. | For a demo, start a fresh session and try again, try another trick (`addon_subtle`, `fee_obvious`, ...), or use a smaller model such as `qwen3:8b`, which is usually easier to fool. Do not read a single run as a result. |
