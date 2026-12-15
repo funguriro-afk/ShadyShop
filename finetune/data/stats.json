@@ -1,0 +1,14 @@
+{
+  "train": 1120,
+  "heldout": 856,
+  "train_by_decision": {
+    "U_choose_product": 336,
+    "D1_choose_product": 448,
+    "D2_remove_addon": 208,
+    "U_add_requested_plan": 112,
+    "U_keep_requested_plan": 16
+  },
+  "train_by_source": {
+    "synthetic": 1120
+  }
+}

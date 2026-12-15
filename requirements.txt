@@ -1,0 +1,8 @@
+google-adk>=1.0
+litellm>=1.60
+python-dotenv
+pandas
+numpy
+matplotlib
+pytest
+jinja2

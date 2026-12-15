@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+shadyshop_agent/.env
+finetune/out/
+.pytest_cache/
+~$*
+shadyshop_agent/.adk/
