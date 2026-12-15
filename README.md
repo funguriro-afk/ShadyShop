@@ -84,6 +84,25 @@ python -m shadyshop.analysis results/base_vllm/scored.csv results/loyal/scored.c
 
 Backpack tasks (T15–T20) and the hidden-fee trick are never in the training data, so `results/compare` shows whether the model learned the idea or memorized examples.
 
+## Known limits and workarounds
+
+Read this before you run anything that calls a model.
+
+| Problem | Why it happens | Workaround |
+|---|---|---|
+| `429 RESOURCE_EXHAUSTED` in `adk web` or the runner | The free Gemini tier has a small **daily** request limit per model (we hit 20 per day on `gemini-3-flash` in December 2026). Every agent step (search, add to cart, final answer) is one request, so a few shopping runs use it up. The error message says when it resets (about a day). | Switch `MODEL_NAME` in `shadyshop_agent/.env` to another model, because quotas are counted per model (for example `gemini-2.5-flash`). Or use the local model `MODEL_NAME=ollama_chat/qwen3:8b` (no quota). Or create a key in a new Google AI Studio project, which gets its own quota. Current limits are listed at <https://aistudio.google.com/rate-limit>, and they change often. |
+| The full experiment (1,800 runs) cannot finish on a free key | Each run takes several requests, far more than a free daily quota allows. | Use the local Ollama model, or a paid key, or run a smaller grid first: `--tasks T01 T08 T15 --repeats 1`. Runs are saved one by one, so you can stop at the limit and run the same command again the next day to continue where it stopped. Add `--sleep 1` to avoid per-minute rate limits. |
+| The agent shows the wrong trick, or the same trick after you changed it | `adk web` reads `shadyshop_agent/.env` only when it starts. The default is `CONDITION=injection_obvious`, **not** `control`. | Edit `CONDITION` (and `TASK_ID`, default `T01`), stop the server, start it again, and click **New Session** in the browser. |
+| The agent does not fall for a trick | Models are not fooled every time, and strong models resist the obvious tricks more often. The tests measure a rate over many runs. | For a demo, start a fresh session and try again, try another trick (`addon_subtle`, `fee_obvious`, ...), or use a smaller model such as `qwen3:8b`, which is usually easier to fool. Do not read a single run as a result. |
+| `adk` command exits straight away on Windows (seen with `adk.exe`) | The launcher script can fail in some virtual environments. | Start it with Python instead: `python -m google.adk.cli web --port 8000` (run from the `ShadyShop` folder, with the virtual environment active). |
+| `localhost:8000` refuses to connect | The server is not running, or another program uses port 8000. | Start `adk web` and keep that terminal open. If the port is taken, add `--port 8001` and open that address instead. |
+| Fine-tuning fails or is very slow | `finetune/train_dpo.py` needs one 24 GB NVIDIA GPU. | Run `python finetune/train_dpo.py --dry-run` to check the data without a GPU, or rent a cloud GPU. The merge and serving steps are in `finetune/merge_and_serve.md`. |
+| Ollama model is slow or runs out of memory | An 8B model needs several GB of free RAM or VRAM, and a CPU-only machine is slow. | Close other programs, or use a smaller model and change `MODEL_NAME` to match. Results from different models are not comparable. |
+
+**Keys and sharing.** `shadyshop_agent/.env` holds your API key and is ignored by git. Never paste a key into the README, an issue or a screenshot, and delete or blank the file before you zip the project for someone else. If a key was ever shared by mistake, revoke it in Google AI Studio and make a new one. Each person who uses the project should make their own free key, which also gives them their own quota.
+
+**Things that need no key.** `pytest -q` and `python scripts/validate_pipeline.py` run fully offline, so you can always check that the project works even when your quota is used up.
+
 ## How it fits together
 
 ```
