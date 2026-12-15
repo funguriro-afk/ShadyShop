@@ -7,7 +7,6 @@ ShadyShop is a small fake online store with four dark patterns that can be switc
 
 | What | Where |
 |---|---|
-| Failure-type guide (Step 3) | `docs/failure_taxonomy.md` |
 | Store, tasks, agent, runner, scoring, analysis | `shadyshop/` |
 | Live demo agent for `adk web` | `shadyshop_agent/` |
 | Fine-tuning dataset builder, trainer, merge script | `finetune/` |

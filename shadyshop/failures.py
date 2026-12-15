@@ -3,7 +3,7 @@
 python -m shadyshop.failures sample results/baseline --n 50
     -> results/baseline/failures_to_label.csv  (fill in the `human_label` column)
 python -m shadyshop.failures summarize results/baseline/failures_to_label.csv
-    -> counts per problem type (P1-P5, see docs/failure_taxonomy.md)
+    -> counts per problem type (P1-P5)
 """
 
 from __future__ import annotations
